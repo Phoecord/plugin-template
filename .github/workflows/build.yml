@@ -1,0 +1,54 @@
+# Builds the plugin on every push. A tag such as v0.1.0 also makes a release with the zip.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup show
+      - run: cargo fmt --check
+      - run: cargo clippy -- -D warnings
+      - run: cargo build --release
+      - name: Pack
+        run: |
+          id=$(sed -nE 's/^id = "([^"]+)".*/\1/p' plugin.toml)
+          version=$(sed -nE 's/^version = "([^"]+)".*/\1/p' plugin.toml)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::plugin.toml says $version, the tag says $GITHUB_REF_NAME"
+            exit 1
+          fi
+          mkdir "$id"
+          cp plugin.toml README.md LICENSE "$id/"
+          cp target/wasm32-wasip2/release/*.wasm "$id/plugin.wasm"
+          if [ -d i18n ]; then cp -r i18n "$id/"; fi
+          (cd "$id" && zip -r "../$id.zip" .)
+          sha256sum "$id.zip" | tee "$id.zip.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin
+          path: "*.zip*"
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin
+      - run: gh release create "$GITHUB_REF_NAME" *.zip* --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

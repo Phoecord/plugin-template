@@ -1,0 +1,13 @@
+# Every field: https://github.com/Nanda070/phoecord/blob/main/docs/plugins/publishing.md#plugintoml
+id = "my_plugin" # lower-case letters, digits and _; the same as in src/lib.rs
+name = "MyPlugin"
+version = "0.1.0"
+description = "Logs the ids of every new message"
+authors = ["your name"]
+layers = ["network"]
+api = 1
+
+# Only these events reach the plugin.
+events = ["dispatch:MESSAGE_CREATE"]
+# What it may ask PhoeCord for, such as "kv" or "notify". `log` needs nothing.
+rights = []

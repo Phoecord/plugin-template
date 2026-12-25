@@ -1,0 +1,20 @@
+[package]
+name = "my-plugin" # the build is target/wasm32-wasip2/release/my_plugin.wasm
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# The SDK must be named `phoecord`: `#[phoecord::plugin]` expands to paths under that name.
+phoecord = { package = "phoecord-plugin-sdk", git = "https://github.com/Nanda070/phoecord", tag = "v1.6.0" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1
