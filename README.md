@@ -30,7 +30,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-GitHub builds the plugin and makes a release with `my_plugin.zip`. Anybody can install that with `phoecord install <link to the zip>`. To get into PhoeCord's catalog, see [Publishing](https://github.com/Nanda070/phoecord/blob/main/docs/plugins/publishing.md#getting-into-the-catalog).
+GitHub builds the plugin and makes a release with `my_plugin.zip`. Anybody can install that with `phoecord install <link to the zip>`. To get into PhoeCord's catalog, commit `Cargo.lock` too and paste the link to your repository into **Add a plugin** in #plugins on [Discord](https://discord.gg/cheterin): the catalog takes your source and builds it itself. More: [Share a plugin](https://phoecord.dev/guides/share-a-plugin).
 
 ## More
 
